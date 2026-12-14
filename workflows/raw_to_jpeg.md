@@ -1,6 +1,6 @@
 # Workflow: RAW → Finished, Print-Ready JPEG
 
-**Version 3.2.0 — 2026-11-20 13:40 PST** (3.0.0 "final" + Best Images / Processed layout; see `CHANGELOG.md`)
+**Version 3.7.0 — 2026-12-14** (learnings release; standing system in `LEARNINGS.md`, constants in `tools/learnings.py`; see `CHANGELOG.md`)
 
 ## Objective
 Turn wildlife RAW files (Canon CR3/CR2 and other LibRaw formats) into finished images in the
@@ -8,6 +8,24 @@ photographer's own house look, finished like a fine-art wildlife print, upscaled
 useful print size, and signed. Review every image before handing it over.
 
 ---
+
+## Identification comes before processing (Dec 12, 2026 — "always!!")
+Look at the image before describing it; count animals from the photo, never estimate;
+only genuinely competition-level, selectable frames; exact match, no substitutes;
+**show the raw picks before any processing**; exhaustive search of every store in scope
+before "not found" (a store that could not be searched is named unsearched — NAS search
+resumed Dec 14 but is not complete, six iCloud ZIPs remain unsearched, Craig candidates
+unconfirmed); duplicates moved to a duplicates folder, never deleted; misfilings reported,
+not silently corrected. Full rules: `LEARNINGS.md` s1. `--auto`/`--all` unattended modes
+run only when Sanjeev says so.
+
+## Engine routing (Dec 14, 2026)
+On Sanjeev's Surface, **Adobe first**: his Creative Cloud subscription (Camera Raw XMP
+sidecars on copies + Photoshop selective stage; Lightroom Classic installed via Creative
+Cloud only). This headless LibRaw/OpenCV pipeline is the portable route and the
+fallback/comparison engine; every output records which engine produced it, and Adobe
+output goes to its own `Processed - Adobe YYYY-MM-DD` folder. Interactive Adobe/NAS work
+needs the Surface awake, plugged in, sleep/screen Never, lid Do Nothing, desktop unlocked.
 
 ## Folder layout
 
@@ -92,6 +110,12 @@ python tools/raw_to_jpeg.py --input "<shoot folder>" --skip-pick --sig-dir "<sig
 ```
 (Without `--skip-pick` the tool runs Step 2 in `--auto` mode first; `--all` processes every RAW, no picking.)
 Automatic exposure, automatic subject box (saliency), no crop, no face work → `<shoot folder>/Processed`.
+
+### Step 2c – Pilot gate (batches)
+One image per category first; side-by-side before/after sheets audited before the batch
+unlocks. Originals count+bytes asserted identical before/after; manual-redo flags
+(pale/hazy, dark shaded subject, clipped sky >4%, rejected mask, distant small subject)
+recorded with reasons, not auto-fixed harder.
 
 ### Step 3 – Review every image yourself before handing over (mandatory)
 Open each `<name>_expert.jpg` full frame **and** 100 % crops (face/eyes, body, background).
@@ -199,6 +223,21 @@ These are generic rules, not notes about one photo. Check each one before an ima
     of cropping it away.
 15. **Golden light should look golden.** Early-morning/evening frames get a clear warm/golden
     grade (warm 0.06 + golden highlights + warm shadows), not a subtle shift.
+16. **Selective edits, always (Dec 13).** Subject and backdrop adjusted separately with
+    targeted adjustments — even a major backdrop (elephants drinking, Kilimanjaro behind:
+    elephants and Kilimanjaro separately). Light on subject and background can never be the
+    same; one global move settling both is wrong.
+17. **Mask craft.** Check every mask edge at 200% before sliders; subtract the outer edge
+    before strong moves; rejected mask = gentle labelled fallback, never forced.
+18. **Remove competing colour** (greens/yellows down) before adding saturation; Vibrance
+    before Saturation; dehaze masked/targeted only in Adobe work (global Dehaze +23 here is
+    house-look emulation only).
+19. **Never split horizon and land equally.** Weight toward whichever carries the picture —
+    dramatic sky means more sky, less land.
+20. **Intention first; ignore the subject at the end.** State goal/feeling before sliders;
+    final check zoomed out to ~6% plus four corners (Dumbleton habits, `LEARNINGS.md` s4).
+    Sudhir points (restore-not-fabricate, eyes as own mask, Sony camera-profile check at
+    import) apply with their honesty limit: his free-sample lessons were not watched.
 
 ## Outputs (default `<source>/Processed/<YYYY-MM-DD> final/`)
 

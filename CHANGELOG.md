@@ -1,5 +1,35 @@
 # Changelog
 
+## raw-to-jpeg 3.7.0 — 2026-12-14 (identification, selective editing, Adobe-first)
+
+### Added
+- `LEARNINGS.md` — the standing system since processing began: Dec 12 identification rules
+  (look first, count never estimate, exact match, raw picks shown before processing, exhaustive
+  search + coverage honesty: NAS incomplete, iCloud ZIPs unsearched, Craig unconfirmed),
+  selective subject/backdrop (elephants/Kilimanjaro separately), gaze space, never-equal
+  horizon split, Mark Dumbleton 7 habits + exact numbers, Sudhir points with the permanent
+  not-watched honesty note, print/signature/EXIF specs, Dec 13 164-photo batch limits.
+- `tools/learnings.py` — constants + audit helpers (denoise by ISO below 50, export/signature/
+  EXIF specs, profile-corrections-ON with Dumbleton conflict noted, Adobe Camera Raw starting
+  point labelled Adobe-engine, honesty strings, originals fingerprint, crop warnings,
+  clipped-highlight flag, output verification from the written file).
+- Workflow: identification section, engine routing (Adobe first on the Surface, headless
+  fallback/comparison, separate Adobe output folder, unlocked-session requirement), pilot
+  gate (Step 2c), philosophy rules 16-20.
+
+### Changed
+- Version strings synced to 3.7.0 (README/HOW_TO_RUN/workflow/slash command had drifted to
+  3.0.0-3.2.0). README "no Adobe required" scoped to the headless route.
+- sign_image: dark signature only when corner mean > 185 (was 128).
+
+### Fixed
+- Finished JPEGs dropped EXIF (only ICC/dpi carried): Artist/Copyright/ImageDescription now
+  written and verified; photo_develop copyright carries the year.
+- expert_finish: rejected subject mask (fraction <0.005 or >0.90) now degrades to a gentle
+  labelled fallback instead of forcing a hard mask (7 such cases in the Dec 13 batch).
+- raw_to_jpeg asserts originals count+bytes unchanged across the batch and records engine,
+  source type, crop, clipped-highlight % and honesty fields in the results JSON.
+
 ## raw-to-jpeg 3.6.0 — 2026-11-23 (no-glow rendering, golden-light grade)
 
 ### Fixed

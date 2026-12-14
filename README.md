@@ -18,9 +18,9 @@ A desktop app built on the raw-to-jpeg pipeline: before/after view, exposure, cr
 
 ## Skills
 
-### `/raw-to-jpeg` — RAW → finished, print-ready JPEG · **v3.0.0 "final" (2026-11-20 10:22 PST)**
+### `/raw-to-jpeg` — RAW → finished, print-ready JPEG · **v3.7.0 (2026-12-14, learnings release)**
 
-Turns wildlife RAW files into finished, signed, print-ready images in one command. Fully headless (LibRaw via rawpy + OpenCV) — no Adobe software required.
+Turns wildlife RAW files into finished, signed, print-ready images in one command. Headless pipeline (LibRaw via rawpy + OpenCV) — no Adobe software required for this route. On the photographer's Surface, Adobe is first (his Creative Cloud subscription); this pipeline is the portable/fallback engine and every output records its engine. Standing system: [LEARNINGS.md](LEARNINGS.md) — identification before processing, selective subject/backdrop editing, gaze space, horizon weighting, pilot-before-batch, originals untouched.
 
 **Pipeline:**
 1. **Develop** — a house look learned from the photographer's own Camera Raw edit (Contrast +34, Highlights −87, Shadows +76, Whites +9, Blacks −34, Clarity +24, Dehaze +23, Vibrance +15, vignette −37), calibrated against the real export. Auto exposure is set relative to the camera's own preview. Optional crop.
@@ -126,7 +126,7 @@ The AI handles reasoning and user interaction; the Python script handles all pix
 │   └── commands/
 │       └── raw-to-jpeg.md    # Claude Code slash command definition
 ├── HOW_TO_RUN.md              # step-by-step guide for anyone
-├── CHANGELOG.md              # versions (raw-to-jpeg 3.0.0 final, 2026-11-20)
+├── CHANGELOG.md              # versions (raw-to-jpeg 3.7.0, 2026-12-14)
 ├── CLAUDE.md                 # WAT framework agent instructions
 ├── requirements.txt          # Python dependencies
 └── .gitignore

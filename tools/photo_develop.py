@@ -8,7 +8,8 @@ _U4A0010LeopardLaikipia.JPG and applies it to any Canon CR3:
   WB As Shot | Exposure auto (+1.15 on the reference) | Contrast +34
   Highlights -87 | Shadows +76 | Whites +9 | Blacks -34 | Clarity +24
   Dehaze +23 | Vibrance +15 | Saturation 0 | Texture 0 | Linear curve
-  Lens profile + CA on | AI Denoise | Sharpen 40 / r1.0 / detail 25
+  Lens profile + CA on (standing rule; Dumbleton conflict noted in LEARNINGS.md s3.6)
+  AI Denoise (by ISO, below 50: tools/learnings.py) | Sharpen 40 / r1.0 / detail 25
   Post-crop vignette -37 (mid 50, feather 50, highlight priority)
   Output: full size, sRGB IEC61966-2.1, 300 ppi, JPEG max quality,
   Artist/Copyright "Sanjeev Mishra".
@@ -217,7 +218,8 @@ def save(u8, out, src_exif_model='Canon EOS R3'):
     srgb = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
     ex = im.getexif()
     ex[0x013B] = ARTIST                  # Artist
-    ex[0x8298] = f'Copyright {ARTIST}'        # Copyright
+    import time as _t
+    ex[0x8298] = f'\u00a9 {ARTIST} {_t.strftime("%Y")}'  # Copyright (LEARNINGS.md s7)
     ex[0x010F] = 'Canon'; ex[0x0110] = src_exif_model
     ex[0x0131] = 'raw_to_jpeg v3 photo_develop.py'
     if out.lower().endswith('.png'):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 raw_to_jpeg.py - WAT Framework Tool - RAW -> finished, print-ready JPEG
-Version 3.1.0 - 2026-11-20 12:40 PST (3.0.0 "final" + Best Images / Processed folder structure)
+Version 3.7.0 - 2026-12-14 (learnings release; standing system in LEARNINGS.md, constants in tools/learnings.py)
 
 Full pipeline (each stage is its own tool in tools/, all intermediates lossless PNG):
 
@@ -57,11 +57,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import photo_develop, expert_finish, upscale_print, sign_image  # noqa: E402
-import verify_delivery, print_tone  # noqa: E402
+import verify_delivery, print_tone, learnings  # noqa: E402
 import best_shots  # noqa: E402
 
-VERSION = "3.6.0"
-RELEASED = "2026-11-23 16:00 PST"
+VERSION = "3.7.0"
+RELEASED = "2026-12-14 PST"  # learnings release: see LEARNINGS.md
 RAW_EXTENSIONS = {'.cr2', '.cr3', '.nef', '.nrw', '.arw', '.raf', '.dng', '.orf', '.rw2',
                   '.pef', '.srw', '.3fr', '.mef', '.mrw', '.rwl', '.x3f', '.erf'}
 REPO = HERE.parent
@@ -124,7 +124,15 @@ def process(raw, out_dir, o, sig_dir, log):
             log(f'  print tone: {rep[0]}')
             im = Image.fromarray((arr * 255 + 0.5).astype(np.uint8))
             im.save(fin)                     # the print master is built from the toned image too
-        im.convert('RGB').save(std, 'JPEG', quality=97, subsampling=0, **info)
+        clip_pct = learnings.clipped_highlight_pct(np.asarray(im.convert('RGB')))
+        if clip_pct > 4:
+            log(f'  FLAG clipped highlights {clip_pct:.1f}% (>4%): manual highlight recovery')
+        ex = im.getexif()
+        ex[0x013B] = learnings.ARTIST                       # Artist
+        ex[0x8298] = learnings.copyright_text(time.strftime('%Y'))  # Copyright
+        ex[0x010E] = stem                                   # ImageDescription = title
+        im.convert('RGB').save(std, 'JPEG', quality=learnings.EXPORT['headless_jpeg_quality'],
+                               subsampling=0, exif=ex, **info)
         outs = [std]
         if o.get('upscale', True):
             pr = out_dir / f'{stem}_expert_print3x.jpg'
@@ -135,7 +143,11 @@ def process(raw, out_dir, o, sig_dir, log):
     if o.get('sign', True) and sig_dir:
         for f in outs:
             signed.append(sign_image.sign(f, out_dir / 'signed', sign_image.Opts))
-    return dict(raw=str(raw), ev=ev, outputs=[str(p) for p in outs], signed=[str(p) for p in signed])
+    return dict(raw=str(raw), ev=ev, outputs=[str(p) for p in outs], signed=[str(p) for p in signed],
+                source_type='raw', engine='headless LibRaw/OpenCV (Adobe-first on Surface; '
+                'see LEARNINGS.md s9)', crop=o.get('crop'), clipped_highlight_pct=round(clip_pct, 2),
+                manual_redo_flags=[f for f in learnings.MANUAL_REDO_FLAGS
+                                   if clip_pct > 4 and f.startswith('clipped')])
 
 
 def main():
@@ -201,6 +213,7 @@ def main():
     def log(msg):
         print(msg); logf.write(msg + '\n'); logf.flush()
 
+    originals_before = learnings.fingerprint(raws)
     log(f'raw_to_jpeg v{VERSION}  {time.strftime("%Y-%m-%d %H:%M:%S")}  {len(raws)} file(s) -> {out_dir}')
     results = dict(version=VERSION, processed=[], failed=[])
     for raw in raws:
@@ -212,6 +225,10 @@ def main():
         except Exception as e:  # keep going, report at the end
             log(f'  FAILED: {e}')
             results['failed'].append(dict(raw=str(raw), error=str(e)))
+    learnings.assert_originals_untouched(originals_before, learnings.fingerprint(raws))
+    results['originals'] = dict(count=originals_before[0], bytes=originals_before[1],
+                                 fingerprint=originals_before[2], untouched=True)
+    results['honesty'] = learnings.HONESTY
     json.dump(results, open(TMP / 'raw_processing_results.json', 'w'), indent=2)
     log(f'done: {len(results["processed"])} ok, {len(results["failed"])} failed')
     if results['failed']:

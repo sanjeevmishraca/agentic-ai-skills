@@ -4,7 +4,8 @@
 Signature PNGs (transparent): SM_signature_black.png / SM_signature_white.png in the folder given by
 --sig-dir, $RTJ_SIGNATURE_DIR, or ./signature next to the repo root. They are NOT committed to the
 public repo (a handwritten signature should not be published) - keep them locally.
-Defaults: 5.25% of long edge wide, 1% inset, 85% opacity, auto black/white by corner brightness.
+Defaults: 5.25% of long edge wide, 1% inset, 85% opacity, white unless corner mean >185 then dark.
+Handwritten "Sm.." asset; a script-font rendering would be an approximation and must be flagged.
 """
 import os, sys, argparse
 from pathlib import Path
@@ -39,7 +40,7 @@ def sign(src: Path, out_dir: Path, a):
     color = a.color
     if color == "auto":
         lum = ImageStat.Stat(base.crop((x, y, x + sw, y + sh)).convert("L")).mean[0]
-        color = "white" if lum < 128 else "black"
+        color = "white" if lum <= 185 else "black"  # dark mark only on bright corner (LEARNINGS.md s7)
     sig = SIG[color].resize((sw, sh), Image.LANCZOS)
     if a.opacity < 1:
         al = sig.getchannel("A").point(lambda v: int(v * a.opacity)); sig.putalpha(al)

@@ -1,4 +1,4 @@
-Follow `workflows/raw_to_jpeg.md` (v3.1.0, 2026-11-20) to pick the best shots of a shoot and turn them into finished, print-ready, signed JPEGs.
+Follow `workflows/raw_to_jpeg.md` (v3.7.0, 2026-12-14) and `LEARNINGS.md` to pick the best shots of a shoot and turn them into finished, print-ready, signed JPEGs.
 
 Folder layout: `<shoot>/Best Images` (picked RAW + JPG) and `<shoot>/Processed` (finished JPEGs, `signed/` inside). Originals are never touched.
 

@@ -1,6 +1,6 @@
 # How to Run raw-to-jpeg v3
 
-raw-to-jpeg 3.1.0 · guide updated 2026-11-20
+raw-to-jpeg 3.7.0 · guide updated 2026-12-14 (see LEARNINGS.md)
 
 Picks the best shot of every sighting in a shoot folder and turns them into finished, print-ready JPEGs with one command. Originals are never changed.
 

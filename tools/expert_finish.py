@@ -217,7 +217,15 @@ def run(src, dst, subject=None, face=None, mask_path=None):
     else:
         m = subject_mask(u8, subject or auto_subject_box(u8))
     fpx = (face[0] * W, face[1] * H) if face else None
-    y = expert_finish(u8.astype(np.float32) / 255, m, fpx)
+    frac = float((m > 0.5).mean())
+    if frac < 0.005 or frac > 0.90:
+        # Rejected mask: degrade gracefully, never force a hard mask (LEARNINGS.md s8).
+        print(f'  MASK FALLBACK: subject fraction {frac:.3f} outside sanity bounds; '
+              'gentle global finish only, labelled fallback')
+        y = u8.astype(np.float32) / 255
+    else:
+        # Selective edits: subject and backdrop separately (LEARNINGS.md s3.1).
+        y = expert_finish(u8.astype(np.float32) / 255, m, fpx)
     out = Image.fromarray((y * 255 + 0.5).astype(np.uint8))
     if str(dst).lower().endswith('.png'):
         out.save(dst, 'PNG', **{k: v for k, v in info.items() if k in ('icc_profile', 'dpi')})
