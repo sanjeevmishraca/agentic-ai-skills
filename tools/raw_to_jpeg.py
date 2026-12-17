@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 raw_to_jpeg.py - WAT Framework Tool - RAW -> finished, print-ready JPEG
-Version 3.7.0 - 2026-12-14 (learnings release; standing system in LEARNINGS.md, constants in tools/learnings.py)
+Version 3.8.0 - 2026-12-16 (gaze-space release: Sanjeev 16 Dec feedback, see LEARNINGS.md)
 
 Full pipeline (each stage is its own tool in tools/, all intermediates lossless PNG):
 
@@ -33,7 +33,7 @@ Outputs per RAW, in <output> (default <shoot folder>/Processed):
 
 Usage
   python tools/raw_to_jpeg.py --input <folder|file|zip> [--output DIR] [--plan plan.json]
-                              [--exposure EV] [--crop x,y,w,h] [--subject x,y,w,h] [--face x,y]
+                              [--exposure EV] [--crop x,y,w,h] [--subject x,y,w,h] [--face x,y] [--gaze left|right|up]
                               [--factor 3] [--no-finish] [--no-upscale] [--no-sign] [--sig-dir DIR]
 
   --plan    JSON mapping RAW file name (or stem) -> per-image options, e.g.
@@ -60,8 +60,8 @@ import photo_develop, expert_finish, upscale_print, sign_image  # noqa: E402
 import verify_delivery, print_tone, learnings  # noqa: E402
 import best_shots  # noqa: E402
 
-VERSION = "3.7.0"
-RELEASED = "2026-12-14 PST"  # learnings release: see LEARNINGS.md
+VERSION = "3.8.0"
+RELEASED = "2026-12-16 PST"  # gaze-space release: see LEARNINGS.md
 RAW_EXTENSIONS = {'.cr2', '.cr3', '.nef', '.nrw', '.arw', '.raf', '.dng', '.orf', '.rw2',
                   '.pef', '.srw', '.3fr', '.mef', '.mrw', '.rwl', '.x3f', '.erf'}
 REPO = HERE.parent
@@ -98,7 +98,16 @@ def process(raw, out_dir, o, sig_dir, log):
     with tempfile.TemporaryDirectory(dir=TMP) as td:
         dev = Path(td) / f'{stem}_dev.png'
         fin = Path(td) / f'{stem}_expert.png'
-        ev = photo_develop.develop_file(str(raw), str(dev), o.get('exposure'), nums(o.get('crop'), 4))
+        crop = nums(o.get('crop'), 4)
+        gaze_warns = []
+        if o.get('gaze') and o.get('subject') and not crop:
+            subj = nums(o.get('subject'), 4)
+            crop, gaze_warns = learnings.gaze_crop(subj, o['gaze'], aspect=1.5)
+            if crop:
+                log(f'  gaze-space recrop {crop} (looking {o["gaze"]}, space ahead > behind)')
+        for wmsg in gaze_warns:
+            log(f'  FLAG {wmsg}')
+        ev = photo_develop.develop_file(str(raw), str(dev), o.get('exposure'), crop)
         log(f'  developed  EV {ev:+.2f}')
         if o.get('finish', True):
             expert_finish.run(str(dev), str(fin), nums(o.get('subject'), 4), nums(o.get('face'), 2))
@@ -145,7 +154,7 @@ def process(raw, out_dir, o, sig_dir, log):
             signed.append(sign_image.sign(f, out_dir / 'signed', sign_image.Opts))
     return dict(raw=str(raw), ev=ev, outputs=[str(p) for p in outs], signed=[str(p) for p in signed],
                 source_type='raw', engine='headless LibRaw/OpenCV (Adobe-first on Surface; '
-                'see LEARNINGS.md s9)', crop=o.get('crop'), clipped_highlight_pct=round(clip_pct, 2),
+                'see LEARNINGS.md s9)', crop=crop, gaze=o.get('gaze'), gaze_warnings=gaze_warns, clipped_highlight_pct=round(clip_pct, 2),
                 manual_redo_flags=[f for f in learnings.MANUAL_REDO_FLAGS
                                    if clip_pct > 4 and f.startswith('clipped')])
 
@@ -157,6 +166,7 @@ def main():
     ap.add_argument('--plan')
     ap.add_argument('--exposure', type=float)
     ap.add_argument('--crop'); ap.add_argument('--subject'); ap.add_argument('--face')
+    ap.add_argument('--gaze', choices=['left', 'right', 'up'], help='gaze direction; with --subject, recrop for space ahead of gaze (Sanjeev 16 Dec 2026)')
     ap.add_argument('--factor', type=float, default=3.0)
     ap.add_argument('--no-finish', action='store_true')
     ap.add_argument('--no-upscale', action='store_true')
@@ -207,7 +217,7 @@ def main():
         else:
             print('note: signature PNGs not found (--sig-dir / RTJ_SIGNATURE_DIR) - skipping signing')
 
-    defaults = dict(exposure=a.exposure, crop=a.crop, subject=a.subject, face=a.face, factor=a.factor,
+    defaults = dict(exposure=a.exposure, crop=a.crop, subject=a.subject, face=a.face, gaze=a.gaze, factor=a.factor,
                     finish=not a.no_finish, upscale=not a.no_upscale, sign=not a.no_sign)
     logf = open(TMP / 'raw_processing.log', 'a')
     def log(msg):

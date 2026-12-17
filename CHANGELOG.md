@@ -1,5 +1,22 @@
 # Changelog
 
+## raw-to-jpeg 3.8.0 — 2026-12-16 (gaze-space release)
+
+Sanjeev feedback 16 Dec 2026 on golden leopard A96I8842 (Loved GitHub C):
+always add more space in the direction of the gaze.
+
+### Added
+- `tools/learnings.py gaze_crop()` — recrop so space ahead of gaze exceeds
+  space behind (max 15% shift, aspect kept, headroom anchored); edge-to-edge
+  subjects (>90% width) warn "gaze space cannot be created by crop" instead
+  of extending canvas. Upward gaze removes from the bottom.
+- `raw_to_jpeg.py --gaze left|right|up` (with `--subject`, or plan `gaze`).
+- `tools/batch_categorized.py` — reprocess a categorized folder (RAW +
+  JPEG-source) into `Processed - GitHub <date>/<Category>/` with
+  manifest.csv + gaze_flags.csv; originals fingerprint-asserted.
+- LEARNINGS.md s10 quoting Sanjeev's feedback.
+
+
 ## raw-to-jpeg 3.7.0 — 2026-12-14 (identification, selective editing, Adobe-first)
 
 ### Added

@@ -141,3 +141,23 @@ Adobe pilot route built Dec 14 (scripts in the Adobe work folder):
 - Sharpening only where in focus; background not sharpened; not crunchy.
 - Signature small bottom-right, correct colour for the corner; EXIF correct; export settings verified from the file.
 - Before/after shown; every applied point named with its value; method and limits stated honestly (Adobe vs automated, mask fallback, JPEG-source); original untouched and byte-verified.
+
+## 10. Gaze space — Sanjeev feedback, 16 Dec 2026 (governs)
+
+Golden leopard A96I8842, same image 4 ways (RAW / A Dec 13 / B Adobe Dec 14 /
+C GitHub 3.7.0): Sanjeev Loved C and commented on B and C: "The leopard is
+looking to the right, reprocess the image and add more space in the direction
+of the gaze. Use this as a learning, always try and add space in the
+direction of the gaze."
+
+Operational rule (tools/learnings.py `gaze_crop`, raw_to_jpeg `--gaze` +
+`--subject`, batch_categorized `--gaze-plan`): before export, space ahead of
+the gaze must exceed space behind the subject. Fix by recrop shifting the
+subject opposite the gaze (remove behind-space, max 15% of width, keep aspect,
+anchor top to protect headroom) — never fabricate canvas extension for
+competition/print masters without Sanjeev's explicit word. If the subject
+spans >90% of frame width (walking cheetah head at ~88% across, elephant
+rump-to-head), crop cannot create gaze space: emit
+"gaze space cannot be created by crop" and flag for wider original /
+destination-aspect decision. Upward gaze: remove from the bottom.
+Worked example: A96I8842 recrop left 12%, 3:2 kept, 4810x3206.

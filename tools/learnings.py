@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-learnings.py - standing constants and audit helpers from LEARNINGS.md (v3.7.0, 2026-12-14).
+learnings.py - standing constants and audit helpers from LEARNINGS.md (v3.8.0, 2026-12-16).
 
 Single source of truth for the values learned Nov 15 - Dec 14, 2026: identification
 rules, selective subject/backdrop editing, Dumbleton/Sudhir numbers, Adobe-first
@@ -146,3 +146,50 @@ def verify_output(path, expect_ppi=300):
     except Exception as e:
         problems.append(f'{p.name}: does not open ({e})')
     return problems
+
+
+# --- Gaze space (Sanjeev feedback 16 Dec 2026, golden leopard A96I8842) ---
+# "The leopard is looking to the right, reprocess the image and add more space
+# in the direction of the gaze. Use this as a learning, always try and add
+# space in the direction of the gaze." Loved version: GitHub code 3.7.0 (C).
+GAZE_MAX_SHIFT_FRAC = 0.15   # recrop shift cap, fraction of frame width
+GAZE_SPAN_WARN_FRAC = 0.90   # subject wider than this: crop cannot create space
+
+def gaze_crop(subject, gaze, aspect=None):
+    """Recrop fractions (x,y,w,h) giving more space ahead of the gaze than behind.
+
+    subject: (x,y,w,h) fractions of full frame. gaze: 'left'|'right'|'up'|None.
+    Returns (crop_or_None, warnings). Recrop only -- never fabricate canvas
+    extension for competition/print masters. Aspect preserved by trimming the
+    behind side and the opposite vertical edge proportionally (anchor top for
+    left/right gaze so headroom is protected; anchor bottom for up gaze).
+    """
+    if gaze not in ('left', 'right', 'up') or not subject:
+        return None, []
+    sx, sy, sw, sh = [float(v) for v in subject]
+    warns = []
+    if gaze in ('left', 'right') and sw > GAZE_SPAN_WARN_FRAC:
+        return None, [f'gaze space cannot be created by crop: subject spans '
+                      f'{sw:.0%} of width looking {gaze}; flag for wider '
+                      f'original / destination-aspect decision, do not extend canvas']
+    if gaze == 'up':
+        ahead, behind = sy, 1 - (sy + sh)
+        if ahead > behind:
+            return None, []
+        shift = min(GAZE_MAX_SHIFT_FRAC, (behind - ahead) / 2 + 0.02)
+        # remove from bottom, trim width proportionally to keep aspect, centred
+        h = 1 - shift; w = h  # fractions: equal w/h fractions preserve frame aspect
+        x = max(0.0, min(1 - w, sx + sw / 2 - w / 2))
+        return (round(x, 4), 0.0, round(w, 4), round(h, 4)), warns
+    ahead = (1 - (sx + sw)) if gaze == 'right' else sx
+    behind = sx if gaze == 'right' else (1 - (sx + sw))
+    if ahead > behind:
+        return None, []
+    shift = min(GAZE_MAX_SHIFT_FRAC, behind, (behind - ahead) / 2 + 0.03)
+    if shift <= 0.01:
+        return None, [f'gaze space tight looking {gaze} and no behind-space to '
+                      f'recrop; flag, do not extend canvas']
+    w = 1 - shift
+    h = w  # fractions: equal w/h fractions preserve frame aspect
+    x = shift if gaze == 'right' else 0.0
+    return (round(x, 4), 0.0, round(w, 4), round(h, 4)), warns
